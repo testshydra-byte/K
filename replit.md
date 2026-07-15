@@ -1,6 +1,6 @@
-# [Project name]
+# Hydra App
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+PWA mobile-first para a equipe Hydra — rastreamento de contribuições, ranking e painel administrativo.
 
 ## Run & Operate
 

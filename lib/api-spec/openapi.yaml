@@ -3,20 +3,34 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Hydra Team PWA API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: config
+    description: System configuration
+  - name: users
+    description: User management (admin)
+  - name: installments
+    description: Installments / contributions
+  - name: ranking
+    description: Ranking
+  - name: notifications
+    description: Notifications
+  - name: dashboard
+    description: Admin dashboard stats
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +38,346 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout current user
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Not authenticated
+
+  /auth/password:
+    patch:
+      operationId: changePassword
+      tags: [auth]
+      summary: Change password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordInput"
+      responses:
+        "200":
+          description: Password changed
+        "400":
+          description: Current password incorrect
+
+  /auth/profile:
+    patch:
+      operationId: updateProfile
+      tags: [auth]
+      summary: Update own profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileInput"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /config:
+    get:
+      operationId: getConfig
+      tags: [config]
+      summary: Get system configuration
+      responses:
+        "200":
+          description: System config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemConfig"
+    put:
+      operationId: updateConfig
+      tags: [config]
+      summary: Update system configuration (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfigInput"
+      responses:
+        "200":
+          description: Updated config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemConfig"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users (admin only)
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserProfile"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a new user (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "201":
+          description: Created user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/{id}:
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update a user (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete a user (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /installments:
+    get:
+      operationId: getInstallments
+      tags: [installments]
+      summary: Get current user's installments
+      responses:
+        "200":
+          description: List of installments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Installment"
+
+  /installments/summary:
+    get:
+      operationId: getInstallmentSummary
+      tags: [installments]
+      summary: Get current user's installment summary (paid count, total, progress)
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstallmentSummary"
+
+  /admin/installments:
+    get:
+      operationId: listAllInstallments
+      tags: [installments]
+      summary: List all installments for all users (admin)
+      responses:
+        "200":
+          description: All installments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InstallmentWithUser"
+
+  /admin/installments/{id}:
+    patch:
+      operationId: updateInstallment
+      tags: [installments]
+      summary: Update installment status (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstallmentUpdate"
+      responses:
+        "200":
+          description: Updated installment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Installment"
+
+  /ranking:
+    get:
+      operationId: getRanking
+      tags: [ranking]
+      summary: Get full ranking list
+      responses:
+        "200":
+          description: Ranking entries ordered by points
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RankingEntry"
+
+  /ranking/top:
+    get:
+      operationId: getTopRanking
+      tags: [ranking]
+      summary: Get top 3 ranking entries for highlights
+      responses:
+        "200":
+          description: Top 3 ranking entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RankingEntry"
+
+  /notifications:
+    get:
+      operationId: getNotifications
+      tags: [notifications]
+      summary: Get notifications for current user
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+    post:
+      operationId: createNotification
+      tags: [notifications]
+      summary: Send a notification to all users (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationInput"
+      responses:
+        "201":
+          description: Created notification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  /notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark a notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification marked as read
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get admin dashboard financial stats
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +388,250 @@ components:
       required:
         - status
 
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: "#/components/schemas/UserProfile"
+
+    UserProfile:
+      type: object
+      required: [id, name, email, turma, isAdmin, points, paidCount, totalContributed]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        turma:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        isAdmin:
+          type: boolean
+        points:
+          type: integer
+        paidCount:
+          type: integer
+        totalContributed:
+          type: number
+
+    PasswordInput:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+
+    ProfileInput:
+      type: object
+      properties:
+        name:
+          type: string
+        turma:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+
+    SystemConfig:
+      type: object
+      required: [id, monthlyAmount, totalInstallments, updatedAt]
+      properties:
+        id:
+          type: integer
+        monthlyAmount:
+          type: number
+        totalInstallments:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+
+    ConfigInput:
+      type: object
+      required: [monthlyAmount, totalInstallments]
+      properties:
+        monthlyAmount:
+          type: number
+        totalInstallments:
+          type: integer
+
+    UserInput:
+      type: object
+      required: [name, email, password, turma]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+
+        password:
+          type: string
+        turma:
+          type: string
+        isAdmin:
+          type: boolean
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        turma:
+          type: string
+        isAdmin:
+          type: boolean
+        points:
+          type: integer
+
+    Installment:
+      type: object
+      required: [id, userId, number, amount, dueDate, status]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        number:
+          type: integer
+        amount:
+          type: number
+        dueDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [pending, paid, overdue]
+        paidAt:
+          type: ["string", "null"]
+
+    InstallmentSummary:
+      type: object
+      required: [totalInstallments, paidCount, pendingCount, monthlyAmount, totalAmount, totalPaid, progressPercent]
+      properties:
+        totalInstallments:
+          type: integer
+        paidCount:
+          type: integer
+        pendingCount:
+          type: integer
+        monthlyAmount:
+          type: number
+        totalAmount:
+          type: number
+        totalPaid:
+          type: number
+        progressPercent:
+          type: number
+
+    InstallmentWithUser:
+      type: object
+      required: [id, userId, userName, userEmail, number, amount, dueDate, status]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: string
+        userEmail:
+          type: string
+        number:
+          type: integer
+        amount:
+          type: number
+        dueDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [pending, paid, overdue]
+        paidAt:
+          type: ["string", "null"]
+
+    InstallmentUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [pending, paid, overdue]
+        paidAt:
+          type: ["string", "null"]
+
+    RankingEntry:
+      type: object
+      required: [userId, name, points, paidCount, position]
+      properties:
+        userId:
+          type: integer
+        name:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        turma:
+          type: string
+        points:
+          type: integer
+        paidCount:
+          type: integer
+        position:
+          type: integer
+
+    Notification:
+      type: object
+      required: [id, title, message, createdAt, read]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        message:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        read:
+          type: boolean
+
+    NotificationInput:
+      type: object
+      required: [title, message]
+      properties:
+        title:
+          type: string
+        message:
+          type: string
+
+    DashboardStats:
+      type: object
+      required: [totalUsers, totalCollected, totalExpected, defaultersCount, paidThisMonth, pendingCount]
+      properties:
+        totalUsers:
+          type: integer
+        totalCollected:
+          type: number
+        totalExpected:
+          type: number
+        defaultersCount:
+          type: integer
+        paidThisMonth:
+          type: integer
+        pendingCount:
+          type: integer
