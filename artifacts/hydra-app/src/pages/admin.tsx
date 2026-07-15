@@ -1,14 +1,11 @@
 import { useAuth } from "@/context/AuthContext";
 import { Redirect } from "wouter";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useGetDashboardStats } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Users, LayoutDashboard, ListChecks, Settings, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { AdminUsers } from "./admin/AdminUsers";
-import { AdminContributions } from "./admin/AdminContributions";
-import { AdminConfig } from "./admin/AdminConfig";
 import hydraLogo from "@/assets/hydra-logo-nobg.png";
 
 function StatsBar() {
@@ -81,30 +78,7 @@ export default function Admin() {
         {/* Stats row always visible at top */}
         <StatsBar />
 
-        {/* Tabs: Membros first (default), then Caixa and Ajustes */}
-        <Tabs defaultValue="users" className="w-full">
-          <TabsList className="w-full bg-card/50 border border-card-border h-12 mb-5">
-            <TabsTrigger value="users" className="flex-1 gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Users className="w-3.5 h-3.5" /> Membros
-            </TabsTrigger>
-            <TabsTrigger value="contributions" className="flex-1 gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <ListChecks className="w-3.5 h-3.5" /> Parcelas
-            </TabsTrigger>
-            <TabsTrigger value="config" className="flex-1 gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Settings className="w-3.5 h-3.5" /> Ajustes
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="users" className="m-0 focus-visible:outline-none">
-            <AdminUsers />
-          </TabsContent>
-          <TabsContent value="contributions" className="m-0 focus-visible:outline-none">
-            <AdminContributions />
-          </TabsContent>
-          <TabsContent value="config" className="m-0 focus-visible:outline-none">
-            <AdminConfig />
-          </TabsContent>
-        </Tabs>
+        <AdminUsers />
       </div>
     </div>
   );
