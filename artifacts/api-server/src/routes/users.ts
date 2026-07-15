@@ -62,7 +62,8 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       .values({ name, cpf: normalizeCpf(cpf), passwordHash, rawPassword: password, turma: turma ?? "", isAdmin: !!isAdmin })
       .returning();
 
-    // Auto-create installments
+    // Auto-create installments only for non-admin members
+    if (isAdmin) { res.status(201).json(await formatUserFull(user)); return; }
     const [cfg] = await db.select().from(systemConfigTable).limit(1);
     const total = cfg?.totalInstallments ?? 10;
     const amount = Number(cfg?.monthlyAmount ?? 7.5);

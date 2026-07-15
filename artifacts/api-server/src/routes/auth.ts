@@ -97,23 +97,25 @@ router.post("/signup", async (req, res) => {
       .values({ name, cpf: normalized, passwordHash, rawPassword: password, turma: turma ?? "", isAdmin: false })
       .returning();
 
-    // Auto-create installments
-    const [cfg] = await db.select().from(systemConfigTable).limit(1);
-    const total = cfg?.totalInstallments ?? 10;
-    const amount = Number(cfg?.monthlyAmount ?? 7.5);
-    const installments = Array.from({ length: total }, (_, i) => {
-      const due = new Date();
-      due.setMonth(due.getMonth() + i);
-      return {
-        userId: user.id,
-        number: i + 1,
-        amount: String(amount),
-        dueDate: due.toISOString().split("T")[0],
-        status: "pending" as const,
-      };
-    });
-    if (installments.length > 0) {
-      await db.insert(installmentsTable).values(installments);
+    // Auto-create installments only for non-admin members
+    if (!user.isAdmin) {
+      const [cfg] = await db.select().from(systemConfigTable).limit(1);
+      const total = cfg?.totalInstallments ?? 10;
+      const amount = Number(cfg?.monthlyAmount ?? 7.5);
+      const installments = Array.from({ length: total }, (_, i) => {
+        const due = new Date();
+        due.setMonth(due.getMonth() + i);
+        return {
+          userId: user.id,
+          number: i + 1,
+          amount: String(amount),
+          dueDate: due.toISOString().split("T")[0],
+          status: "pending" as const,
+        };
+      });
+      if (installments.length > 0) {
+        await db.insert(installmentsTable).values(installments);
+      }
     }
 
     // Auto-login
