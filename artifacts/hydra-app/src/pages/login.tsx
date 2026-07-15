@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
+import hydraLogo from "@assets/IMG_1075_1784139904311.png";
 import { useLogin } from "@workspace/api-client-react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
@@ -45,16 +46,27 @@ export default function Login() {
         transition={{ duration: 0.5, ease: "easeOut" }}
       >
         <div className="flex flex-col items-center mb-12">
-          <motion.div 
-            className="w-20 h-20 bg-gradient-to-br from-primary to-accent rounded-2xl flex items-center justify-center shadow-[0_0_40px_rgba(11,95,255,0.4)] mb-6"
-            initial={{ scale: 0.8, rotate: -10 }}
-            animate={{ scale: 1, rotate: 0 }}
+          <motion.div
+            className="mb-6 w-28 h-28 rounded-2xl overflow-hidden shadow-[0_0_40px_rgba(11,95,255,0.5)] flex items-center justify-center bg-white"
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.6, type: "spring" }}
           >
-            <span className="text-4xl font-bold text-white tracking-tighter">H</span>
+            {/* Crop out the screenshot chrome — logo occupies center of the white area */}
+            <img
+              src={hydraLogo}
+              alt="Hydra"
+              className="w-full"
+              style={{
+                objectFit: "cover",
+                objectPosition: "50% 42%",
+                height: "160%",
+                marginTop: "-10%",
+              }}
+            />
           </motion.div>
           <h1 className="text-3xl font-extrabold tracking-tight">HYDRA</h1>
-          <p className="text-muted-foreground mt-2 font-medium">Financial Tracker</p>
+          <p className="text-muted-foreground mt-1 font-medium">Financial Tracker</p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
