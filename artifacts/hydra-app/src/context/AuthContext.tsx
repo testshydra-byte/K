@@ -29,14 +29,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!isLoading) {
       const publicRoutes = ['/login', '/signup'];
       if (isError || !user) {
-        // Not authenticated
         if (!publicRoutes.includes(location)) {
           setLocation('/login');
         }
       } else {
-        // Authenticated
-        if (publicRoutes.includes(location)) {
-          setLocation('/');
+        // Admins live in /admin — never show them the regular app
+        if (user.isAdmin) {
+          if (!location.startsWith('/admin')) {
+            setLocation('/admin');
+          }
+        } else {
+          if (publicRoutes.includes(location)) {
+            setLocation('/');
+          }
         }
       }
     }

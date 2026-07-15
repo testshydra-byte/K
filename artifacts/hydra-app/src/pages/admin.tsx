@@ -1,114 +1,100 @@
 import { useAuth } from "@/context/AuthContext";
-import { Redirect, useLocation } from "wouter";
-import { ChevronLeft } from "lucide-react";
+import { Redirect } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useGetDashboardStats } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Link } from "wouter";
-
-// Import actual components instead of stubs
+import { Users, LayoutDashboard, ListChecks, Settings, ShieldAlert } from "lucide-react";
 import { AdminUsers } from "./admin/AdminUsers";
 import { AdminContributions } from "./admin/AdminContributions";
 import { AdminConfig } from "./admin/AdminConfig";
+import hydraLogo from "@/assets/hydra-logo-nobg.png";
 
-function AdminDashboard() {
+function StatsBar() {
   const { data: stats, isLoading } = useGetDashboardStats({
     query: { queryKey: ["/api/admin/stats"] }
   });
 
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-4 gap-2 mb-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton key={i} className="h-16 rounded-xl" />
+        ))}
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {isLoading ? (
-        <div className="grid grid-cols-2 gap-4">
-          <Skeleton className="h-32 rounded-xl" />
-          <Skeleton className="h-32 rounded-xl" />
-          <Skeleton className="h-32 rounded-xl" />
-          <Skeleton className="h-32 rounded-xl" />
-        </div>
-      ) : stats ? (
-        <>
-          <div className="grid grid-cols-2 gap-4">
-            <Card className="bg-primary/10 border-primary/20">
-              <CardContent className="p-4">
-                <p className="text-xs text-primary font-bold uppercase tracking-wider mb-1">Arrecadado Mês</p>
-                <p className="text-2xl font-bold">{formatCurrency(stats.paidThisMonth)}</p>
-                <p className="text-xs text-muted-foreground mt-1">de {formatCurrency(stats.totalExpected)}</p>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-destructive/10 border-destructive/20">
-              <CardContent className="p-4">
-                <p className="text-xs text-destructive font-bold uppercase tracking-wider mb-1">Inadimplentes</p>
-                <p className="text-2xl font-bold text-destructive">{stats.defaultersCount}</p>
-                <p className="text-xs text-muted-foreground mt-1">Usuários com atraso</p>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-card border-card-border">
-              <CardContent className="p-4">
-                <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider mb-1">Membros</p>
-                <p className="text-2xl font-bold">{stats.totalUsers}</p>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-card border-card-border">
-              <CardContent className="p-4">
-                <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider mb-1">Total Caixa</p>
-                <p className="text-2xl font-bold">{formatCurrency(stats.totalCollected)}</p>
-              </CardContent>
-            </Card>
-          </div>
-        </>
-      ) : null}
+    <div className="grid grid-cols-4 gap-2 mb-4">
+      <Card className="bg-primary/10 border-primary/20">
+        <CardContent className="p-3 text-center">
+          <p className="text-base font-extrabold text-primary">{formatCurrency(stats?.totalCollected ?? 0)}</p>
+          <p className="text-[10px] text-muted-foreground mt-0.5">Caixa total</p>
+        </CardContent>
+      </Card>
+      <Card className="bg-green-500/10 border-green-500/20">
+        <CardContent className="p-3 text-center">
+          <p className="text-base font-extrabold text-green-400">{formatCurrency(stats?.paidThisMonth ?? 0)}</p>
+          <p className="text-[10px] text-muted-foreground mt-0.5">Mês atual</p>
+        </CardContent>
+      </Card>
+      <Card className="bg-card border-card-border">
+        <CardContent className="p-3 text-center">
+          <p className="text-base font-extrabold">{stats?.totalUsers ?? 0}</p>
+          <p className="text-[10px] text-muted-foreground mt-0.5">Membros</p>
+        </CardContent>
+      </Card>
+      <Card className="bg-destructive/10 border-destructive/20">
+        <CardContent className="p-3 text-center">
+          <p className="text-base font-extrabold text-destructive">{stats?.defaultersCount ?? 0}</p>
+          <p className="text-[10px] text-muted-foreground mt-0.5">Inadimp.</p>
+        </CardContent>
+      </Card>
     </div>
   );
 }
 
 export default function Admin() {
-  const { isAdmin, isLoading } = useAuth();
-  const [location, setLocation] = useLocation();
+  const { isAdmin, isLoading, user } = useAuth();
 
   if (isLoading) return null;
   if (!isAdmin) return <Redirect to="/" />;
 
-  const currentTab = location === "/admin" ? "dashboard" : location.replace("/admin/", "");
-
   return (
-    <div className="flex-1 flex flex-col min-h-screen bg-background pb-safe">
-      <div className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-card-border p-4 flex items-center gap-3">
-        <Link href="/profile">
-          <button className="w-10 h-10 flex items-center justify-center rounded-full bg-card/50 border border-card-border text-foreground hover:bg-card transition-colors">
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-        </Link>
-        <div>
-          <h1 className="text-xl font-bold leading-tight">Admin</h1>
-          <p className="text-xs text-muted-foreground">Visão Geral do Sistema</p>
+    <div className="flex-1 flex flex-col min-h-[100dvh] bg-background pb-safe">
+      {/* Header */}
+      <div className="sticky top-0 z-50 bg-background/90 backdrop-blur-xl border-b border-card-border px-4 pt-4 pb-3">
+        <div className="flex items-center gap-3 mb-1">
+          <img src={hydraLogo} alt="Hydra" className="w-8 h-8 object-contain" />
+          <div>
+            <h1 className="text-lg font-extrabold leading-tight">Painel Hydra</h1>
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
+              <ShieldAlert className="w-3 h-3" /> {user?.name}
+            </p>
+          </div>
         </div>
       </div>
 
       <div className="p-4 flex-1 overflow-y-auto">
-        <Tabs value={currentTab} onValueChange={(val) => setLocation(val === 'dashboard' ? '/admin' : `/admin/${val}`)} className="w-full">
-          <TabsList className="w-full bg-card/50 border border-card-border h-14 mb-6">
-            <TabsTrigger value="dashboard" className="flex-1 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              Visão
+        {/* Stats row always visible at top */}
+        <StatsBar />
+
+        {/* Tabs: Membros first (default), then Caixa and Ajustes */}
+        <Tabs defaultValue="users" className="w-full">
+          <TabsList className="w-full bg-card/50 border border-card-border h-12 mb-5">
+            <TabsTrigger value="users" className="flex-1 gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Users className="w-3.5 h-3.5" /> Membros
             </TabsTrigger>
-            <TabsTrigger value="users" className="flex-1 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              Membros
+            <TabsTrigger value="contributions" className="flex-1 gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <ListChecks className="w-3.5 h-3.5" /> Parcelas
             </TabsTrigger>
-            <TabsTrigger value="contributions" className="flex-1 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              Caixa
-            </TabsTrigger>
-            <TabsTrigger value="config" className="flex-1 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              Ajustes
+            <TabsTrigger value="config" className="flex-1 gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Settings className="w-3.5 h-3.5" /> Ajustes
             </TabsTrigger>
           </TabsList>
-          
-          <TabsContent value="dashboard" className="m-0 focus-visible:outline-none">
-            <AdminDashboard />
-          </TabsContent>
+
           <TabsContent value="users" className="m-0 focus-visible:outline-none">
             <AdminUsers />
           </TabsContent>

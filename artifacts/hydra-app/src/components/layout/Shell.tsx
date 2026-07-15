@@ -17,7 +17,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const isLoginPage = location === "/login";
   const isAdminPage = location.startsWith("/admin");
-  const showBottomNav = isAuthenticated && !isLoginPage && !isAdminPage;
+  const showBottomNav = isAuthenticated && !isLoginPage && !isAdminPage && !isAdmin;
 
   return (
     <div className="min-h-[100dvh] bg-background text-foreground flex flex-col pb-safe">
