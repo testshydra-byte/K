@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { installmentsTable, usersTable, systemConfigTable } from "@workspace/db";
-import { eq, sql } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../middlewares/auth";
 
 const router = Router();
@@ -15,7 +15,16 @@ function fmtInstallment(inst: any) {
     dueDate: typeof inst.dueDate === "string" ? inst.dueDate : inst.dueDate?.toISOString?.()?.split("T")[0],
     status: inst.status,
     paidAt: inst.paidAt ? inst.paidAt.toISOString() : null,
+    latePointsDeducted: inst.latePointsDeducted ?? false,
+    pointsAwarded: inst.pointsAwarded ?? null,
   };
+}
+
+/** Days between dueDate and now (positive = late) */
+function daysLate(dueDate: string): number {
+  const due = new Date(dueDate + "T00:00:00");
+  const now = new Date();
+  return Math.floor((now.getTime() - due.getTime()) / (1000 * 60 * 60 * 24));
 }
 
 // GET /installments — current user
@@ -30,7 +39,7 @@ router.get("/installments", requireAuth, async (req, res) => {
     res.json(rows.map(fmtInstallment));
   } catch (err) {
     req.log.error({ err }, "Get installments error");
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: "Erro interno" });
   }
 });
 
@@ -60,7 +69,7 @@ router.get("/installments/summary", requireAuth, async (req, res) => {
     res.json({ totalInstallments, paidCount, pendingCount, monthlyAmount, totalAmount, totalPaid, progressPercent });
   } catch (err) {
     req.log.error({ err }, "Get summary error");
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: "Erro interno" });
   }
 });
 
@@ -72,12 +81,14 @@ router.get("/admin/installments", requireAuth, requireAdmin, async (req, res) =>
         id: installmentsTable.id,
         userId: installmentsTable.userId,
         userName: usersTable.name,
-        userEmail: usersTable.email,
+        userCpf: usersTable.cpf,
         number: installmentsTable.number,
         amount: installmentsTable.amount,
         dueDate: installmentsTable.dueDate,
         status: installmentsTable.status,
         paidAt: installmentsTable.paidAt,
+        latePointsDeducted: installmentsTable.latePointsDeducted,
+        pointsAwarded: installmentsTable.pointsAwarded,
       })
       .from(installmentsTable)
       .innerJoin(usersTable, eq(installmentsTable.userId, usersTable.id))
@@ -88,46 +99,105 @@ router.get("/admin/installments", requireAuth, requireAdmin, async (req, res) =>
         id: r.id,
         userId: r.userId,
         userName: r.userName,
-        userEmail: r.userEmail,
+        userCpf: r.userCpf,
         number: r.number,
         amount: Number(r.amount),
         dueDate: typeof r.dueDate === "string" ? r.dueDate : (r.dueDate as any)?.toISOString?.()?.split("T")[0],
         status: r.status,
         paidAt: r.paidAt ? r.paidAt.toISOString() : null,
+        latePointsDeducted: r.latePointsDeducted ?? false,
+        pointsAwarded: r.pointsAwarded ?? null,
       }))
     );
   } catch (err) {
     req.log.error({ err }, "List all installments error");
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: "Erro interno" });
+  }
+});
+
+// GET /admin/users/:userId/installments — specific user's installments (admin)
+router.get("/admin/users/:userId/installments", requireAuth, requireAdmin, async (req, res) => {
+  const userId = Number(req.params.userId);
+  try {
+    const rows = await db
+      .select()
+      .from(installmentsTable)
+      .where(eq(installmentsTable.userId, userId))
+      .orderBy(installmentsTable.number);
+    res.json(rows.map(fmtInstallment));
+  } catch (err) {
+    req.log.error({ err }, "Get user installments error");
+    res.status(500).json({ error: "Erro interno" });
   }
 });
 
 // PATCH /admin/installments/:id — update status (admin)
 router.patch("/admin/installments/:id", requireAuth, requireAdmin, async (req, res) => {
   const id = Number(req.params.id);
-  const { status, paidAt } = req.body;
-  if (!status) { res.status(400).json({ error: "status required" }); return; }
-  try {
-    const updates: any = { status };
-    if (status === "paid") {
-      updates.paidAt = paidAt ? new Date(paidAt) : new Date();
-    } else {
-      updates.paidAt = null;
-    }
-    const [inst] = await db.update(installmentsTable).set(updates).where(eq(installmentsTable.id, id)).returning();
-    if (!inst) { res.status(404).json({ error: "Installment not found" }); return; }
+  const { status } = req.body;
+  if (!status) { res.status(400).json({ error: "status obrigatório" }); return; }
 
-    // Update user points: +10 per confirmed payment, -10 per reversal
+  try {
+    // Fetch current installment state
+    const [current] = await db.select().from(installmentsTable).where(eq(installmentsTable.id, id)).limit(1);
+    if (!current) { res.status(404).json({ error: "Parcela não encontrada" }); return; }
+
+    const prevStatus = current.status;
+    const updates: Record<string, any> = { status };
+    let pointsDelta = 0;
+
     if (status === "paid") {
-      await db.update(usersTable).set({ points: sql`points + 10` }).where(eq(usersTable.id, inst.userId));
-    } else if (updates.paidAt === null) {
-      await db.update(usersTable).set({ points: sql`greatest(points - 10, 0)` }).where(eq(usersTable.id, inst.userId));
+      updates.paidAt = new Date();
+
+      if (prevStatus === "overdue") {
+        // Already deducted -20, now give +50
+        pointsDelta = 50;
+        updates.pointsAwarded = 50;
+      } else {
+        // Was pending: check if within 7-day grace period
+        const late = daysLate(current.dueDate as string);
+        if (late <= 7) {
+          // On time (or within grace) → +60
+          pointsDelta = 60;
+          updates.pointsAwarded = 60;
+        } else {
+          // Late and admin skipped overdue step → still +50
+          pointsDelta = 50;
+          updates.pointsAwarded = 50;
+        }
+      }
+    } else if (status === "overdue") {
+      updates.paidAt = null;
+      if (!current.latePointsDeducted) {
+        pointsDelta = -20;
+        updates.latePointsDeducted = true;
+      }
+    } else if (status === "pending") {
+      updates.paidAt = null;
+      // Reverse what was given
+      if (prevStatus === "paid" && current.pointsAwarded != null) {
+        pointsDelta = -current.pointsAwarded;
+        updates.pointsAwarded = null;
+      }
+      if (prevStatus === "overdue" && current.latePointsDeducted) {
+        pointsDelta = 20; // restore the -20 deduction
+        updates.latePointsDeducted = false;
+      }
+    }
+
+    const [inst] = await db.update(installmentsTable).set(updates).where(eq(installmentsTable.id, id)).returning();
+
+    if (pointsDelta !== 0) {
+      await db
+        .update(usersTable)
+        .set({ points: sql`greatest(0, points + ${pointsDelta})` })
+        .where(eq(usersTable.id, inst.userId));
     }
 
     res.json(fmtInstallment(inst));
   } catch (err) {
     req.log.error({ err }, "Update installment error");
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: "Erro interno" });
   }
 });
 

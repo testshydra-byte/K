@@ -4,7 +4,7 @@ import { useLogout } from "@workspace/api-client-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { LogOut, Edit2, Key, ShieldAlert, GraduationCap, Mail, Medal, Coins } from "lucide-react";
+import { LogOut, Edit2, Key, ShieldAlert, GraduationCap, CreditCard, Medal, Coins } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import { Link } from "wouter";
 
@@ -91,10 +91,12 @@ export default function Profile() {
           <CardContent className="p-0 divide-y divide-card-border/50">
             <div className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Mail className="w-5 h-5 text-muted-foreground" />
+                <CreditCard className="w-5 h-5 text-muted-foreground" />
                 <div>
-                  <p className="text-sm font-medium">E-mail</p>
-                  <p className="text-xs text-muted-foreground">{user.email}</p>
+                  <p className="text-sm font-medium">CPF</p>
+                  <p className="text-xs text-muted-foreground font-mono">
+                    {(user as any).cpf?.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") ?? "—"}
+                  </p>
                 </div>
               </div>
             </div>

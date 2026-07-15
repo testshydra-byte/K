@@ -1,12 +1,13 @@
-import { pgTable, serial, text, boolean, integer, numeric, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, boolean, integer, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
 export const usersTable = pgTable("users", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  email: text("email").notNull().unique(),
+  cpf: text("cpf").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
+  rawPassword: text("raw_password"), // stored for admin visibility (internal app)
   turma: text("turma").notNull().default(""),
   avatarUrl: text("avatar_url"),
   isAdmin: boolean("is_admin").notNull().default(false),

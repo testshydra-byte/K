@@ -27,14 +27,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!isLoading) {
+      const publicRoutes = ['/login', '/signup'];
       if (isError || !user) {
         // Not authenticated
-        if (location !== '/login') {
+        if (!publicRoutes.includes(location)) {
           setLocation('/login');
         }
       } else {
         // Authenticated
-        if (location === '/login') {
+        if (publicRoutes.includes(location)) {
           setLocation('/');
         }
       }

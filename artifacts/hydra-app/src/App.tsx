@@ -8,6 +8,7 @@ import { Shell } from '@/components/layout/Shell';
 
 // Pages
 import Login from '@/pages/login';
+import Signup from '@/pages/signup';
 import Home from '@/pages/home';
 import Contributions from '@/pages/contributions';
 import Ranking from '@/pages/ranking';
@@ -21,6 +22,7 @@ function Router() {
     <Shell>
       <Switch>
         <Route path="/login" component={Login} />
+        <Route path="/signup" component={Signup} />
         <Route path="/" component={Home} />
         <Route path="/contributions" component={Contributions} />
         <Route path="/ranking" component={Ranking} />
