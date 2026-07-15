@@ -1,0 +1,294 @@
+Crie um site PWA (Progressive Web App), Mobile First, para a equipe Hydra. O sistema deve ter aparência de aplicativo para iPhone, extremamente moderno, fluido e profissional, inspirado no Nubank, Mercado Pago e Inter, utilizando React + TypeScript + Vite + Tailwind CSS + shadcn/ui + Framer Motion + Lucide Icons + React Router + Supabase.
+
+## Identidade Visual
+
+Utilize a logo oficial da Hydra.
+
+Paleta de cores:
+- Azul Marinho (cor principal): #061B45
+- Azul vibrante (destaques): #0B5FFF
+- Azul claro: #3A8DFF
+- Fundo: #030712
+- Cards: #0C1833
+- Texto principal: Branco
+- Texto secundário: #A8B3CF
+
+O visual deve ser elegante, premium e tecnológico, utilizando Glassmorphism, cantos arredondados, sombras suaves, animações fluidas e transições modernas.
+
+--------------------------------
+
+## Tela de Login
+
+O aplicativo deve iniciar obrigatoriamente pela tela de login.
+
+A tela deve conter:
+
+- Logo oficial da Hydra centralizada
+- Campo Usuário
+- Campo Senha
+- Botão Entrar
+- Botão "Esqueci minha senha"
+
+Após o login, o usuário entra no aplicativo.
+
+Toda autenticação deve utilizar Supabase Auth.
+
+--------------------------------
+
+## Navegação Inferior
+
+O aplicativo deve possuir apenas quatro abas na parte inferior:
+
+🏠 Início
+
+💰 Contribuições
+
+🏆 Ranking
+
+👤 Perfil
+
+A aba Início será aberta automaticamente após o login.
+
+O Ranking NÃO deve aparecer na tela inicial. Ele só será exibido quando o usuário selecionar a aba "Ranking".
+
+--------------------------------
+
+## Página Inicial
+
+A tela inicial deve conter:
+
+Mensagem:
+
+"Salve, Guerreiro! 👋"
+
+Texto:
+
+"Sua contribuição fortalece a Hydra."
+
+Depois mostrar um card principal chamado:
+
+Meu Plano
+
+Informações:
+
+Contribuição mensal:
+R$ 7,50
+
+Plano atual:
+10 parcelas de R$ 7,50
+
+Total:
+R$ 75,00
+
+Barra de progresso mostrando, por exemplo:
+
+3 de 10 parcelas pagas
+
+Logo abaixo:
+
+Botão "Ver detalhes"
+
+O administrador poderá alterar futuramente o valor da contribuição e a quantidade de parcelas pelo painel administrativo. O aplicativo deve recalcular automaticamente todos os valores.
+
+--------------------------------
+
+## Página Contribuições
+
+Nesta página aparecem todas as parcelas.
+
+Cada parcela deve possuir:
+
+- Número da parcela
+- Valor
+- Data de vencimento
+- Status
+
+Exemplo:
+
+Parcela 1
+Valor: R$ 7,50
+Status: ✅ Paga
+
+Parcela 2
+Valor: R$ 7,50
+Status: ✅ Paga
+
+Parcela 3
+Valor: R$ 7,50
+Status: ✅ Paga
+
+Parcela 4
+Valor: R$ 7,50
+
+Botões:
+
+Gerar PIX
+
+Gerar Boleto
+
+Após confirmação do pagamento, atualizar automaticamente:
+
+- Status
+- Barra de progresso
+- Pontuação
+- Ranking
+
+Utilizar atualização em tempo real através do Supabase Realtime.
+
+--------------------------------
+
+## Página Ranking
+
+Esta página deve exibir exclusivamente o ranking.
+
+Mostrar em destaque:
+
+🥇 Primeiro Lugar
+
+Foto
+
+Nome
+
+Pontuação
+
+🥈 Segundo Lugar
+
+🥉 Terceiro Lugar
+
+Depois uma lista do quarto colocado em diante.
+
+Exemplo:
+
+Lucas — 250 pts
+
+Gabriel — 210 pts
+
+Ana — 180 pts
+
+Matheus — 150 pts
+
+Mariana — 120 pts
+
+A pontuação deve aumentar automaticamente conforme os pagamentos forem confirmados.
+
+Adicionar animações suaves quando houver mudanças no ranking.
+
+--------------------------------
+
+## Página Perfil
+
+Mostrar:
+
+Foto
+
+Nome
+
+Turma
+
+E-mail
+
+Quantidade de parcelas pagas
+
+Valor total contribuído
+
+Pontuação
+
+Botões:
+
+Editar Perfil
+
+Alterar Senha
+
+Sair
+
+--------------------------------
+
+## Painel Administrativo
+
+Criar um painel separado para administradores.
+
+O administrador poderá:
+
+Cadastrar usuários
+
+Editar usuários
+
+Excluir usuários
+
+Cadastrar novas parcelas
+
+Alterar vencimentos
+
+Alterar o valor da contribuição mensal
+
+Alterar a quantidade de parcelas
+
+Confirmar pagamentos
+
+Cancelar pagamentos
+
+Visualizar inadimplentes
+
+Visualizar quem pagou
+
+Gerenciar pontuação
+
+Gerenciar ranking
+
+Criar comunicados
+
+Enviar notificações para todos os usuários
+
+Visualizar estatísticas financeiras
+
+--------------------------------
+
+## Banco de Dados (Supabase)
+
+Criar as seguintes tabelas:
+
+- Usuários
+- Administradores
+- Parcelas
+- Pagamentos
+- Ranking
+- Notificações
+- Configurações do Sistema
+
+As configurações devem armazenar:
+
+- Valor da contribuição
+- Quantidade de parcelas
+- Datas de vencimento
+
+Assim o administrador consegue alterar tudo sem modificar o código.
+
+--------------------------------
+
+## Funcionalidades
+
+- Login seguro
+- Sessão persistente
+- Atualização em tempo real
+- Loading Skeleton
+- Toasts de confirmação
+- Responsivo
+- Dark Mode (apenas tema escuro)
+- Interface Mobile First
+- Código limpo e organizado
+- Componentes reutilizáveis
+- Estrutura escalável
+
+--------------------------------
+
+## Objetivo do Design
+
+Quero um aplicativo extremamente bonito, moderno e profissional, com aparência de aplicativo publicado na App Store.
+
+A identidade visual da Hydra deve ser o foco principal, utilizando o azul marinho como cor predominante e detalhes em azul vibrante.
+
+A experiência deve transmitir organização, confiança, tecnologia e exclusividade.
+
+A interface deve ser limpa, intuitiva, elegante e totalmente otimizada para uso no celular, mas também funcionar perfeitamente no computador.
+
+Estruture todo o projeto pensando em futuras expansões, como eventos da equipe, arrecadações extras, notificações push, histórico financeiro, gamificação e novas funcionalidades, sem necessidade de grandes alterações na arquitetura.
