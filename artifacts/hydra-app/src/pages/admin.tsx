@@ -4,7 +4,8 @@ import { useGetDashboardStats } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert, LogOut } from "lucide-react";
+import { useLogout } from "@workspace/api-client-react";
 import { AdminUsers } from "./admin/AdminUsers";
 import hydraLogo from "@/assets/hydra-logo-nobg.png";
 
@@ -55,6 +56,13 @@ function StatsBar() {
 
 export default function Admin() {
   const { isAdmin, isLoading, user } = useAuth();
+  const logoutMutation = useLogout();
+
+  const handleLogout = () => {
+    logoutMutation.mutate(undefined, {
+      onSuccess: () => { window.location.href = "/login"; }
+    });
+  };
 
   if (isLoading) return null;
   if (!isAdmin) return <Redirect to="/" />;
@@ -65,12 +73,20 @@ export default function Admin() {
       <div className="sticky top-0 z-50 bg-background/90 backdrop-blur-xl border-b border-card-border px-4 pt-4 pb-3">
         <div className="flex items-center gap-3 mb-1">
           <img src={hydraLogo} alt="Hydra" className="w-8 h-8 object-contain" />
-          <div>
+          <div className="flex-1">
             <h1 className="text-lg font-extrabold leading-tight">Painel Hydra</h1>
             <p className="text-xs text-muted-foreground flex items-center gap-1">
               <ShieldAlert className="w-3 h-3" /> {user?.name}
             </p>
           </div>
+          <button
+            onClick={handleLogout}
+            disabled={logoutMutation.isPending}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/20 transition-colors text-sm font-medium"
+          >
+            <LogOut className="w-4 h-4" />
+            Sair
+          </button>
         </div>
       </div>
 
